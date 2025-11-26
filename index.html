@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Máquina Expendedora </title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #1c1b2a, #282744);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 40px;
+    }
+
+    h1 {
+      color: #714fba;
+      margin-bottom: 10px;
+    }
+
+    .maquina {
+      width: 250px;
+      height: 400px;
+      background: #5b4f8b;
+      border-radius: 15px;
+      box-shadow: 10px 10px 30px #000;
+      padding: 15px;
+      perspective: 1000px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .estante {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .producto {
+      width: 100%;
+      height: 40px;
+      margin: 4px 0;
+      background-color: #7a7477;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(20px);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+      animation: entrar 0.3s ease forwards;
+    }
+
+    @keyframes entrar {
+      0% {
+        opacity: 0;
+        transform: translateZ(60px) translateY(20px) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translateZ(20px);
+      }
+    }
+
+    .panel {
+      margin-top: 25px;
+      text-align: center;
+      background: #352c5a;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #ab85ff55;
+    }
+
+    .panel input, .panel button {
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin: 5px;
+    }
+
+    .panel input {
+      width: 60%;
+    }
+
+    .panel button {
+      background: #ab85ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .panel button:hover {
+      background: #c3a6ff;
+    }
+
+    .modo {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #ffcaff;
+    }
+
+    .producto-saliente {
+      animation: salir 0.4s ease forwards;
+    }
+
+    @keyframes salir {
+      0% { opacity: 1; transform: translateZ(20px) translateX(0); }
+      100% { opacity: 0; transform: translateZ(20px) translateX(200px); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Máquina Expendedora </h1>
+
+  <div class="maquina">
+    <div id="estante" class="estante">
+      <!-- Aquí se insertan los productos -->
+    </div>
+  </div>
+
+  <div class="panel">
+    <input type="text" id="productoInput" placeholder="Nombre del producto">
+    <button onclick="agregarProducto()">Agregar</button>
+    <button onclick="entregarProducto()">Entregar</button>
+    <button onclick="cambiarModo()">Cambiar a COLA</button>
+    <div class="modo" id="modo">Modo actual: PILA </div>
+  </div>
+
+  <script>
+    let productos = [];
+    let modo = 'pila'; // o 'cola'
+
+    const estante = document.getElementById('estante');
+    const modoText = document.getElementById('modo');
+    const cambiarModoBtn = document.querySelector('.panel button:nth-child(4)');
+
+    function renderizarProductos() {
+      estante.innerHTML = '';
+      productos.forEach(nombre => {
+        const div = document.createElement('div');
+        div.className = 'producto';
+        div.textContent = nombre;
+        estante.appendChild(div);
+      });
+    }
+
+    function agregarProducto() {
+      const input = document.getElementById('productoInput');
+      const nombre = input.value.trim();
+      if (nombre === "") {
+        alert("Escribe un nombre válido.");
+        return;
+      }
+
+      productos.push(nombre);
+      input.value = '';
+      renderizarProductos();
+    }
+
+    function entregarProducto() {
+      if (productos.length === 0) {
+        alert("No hay productos disponibles.");
+        return;
+      }
+
+      const index = (modo === 'pila') ? productos.length - 1 : 0;
+      const productoEl = estante.children[index];
+
+      // Animación de salida
+      productoEl.classList.add('producto-saliente');
+      setTimeout(() => {
+        productos.splice(index, 1);
+        renderizarProductos();
+        alert("Producto entregado correctamente.");
+      }, 400);
+    }
+
+    function cambiarModo() {
+      if (modo === 'pila') {
+        modo = 'cola';
+        modoText.textContent = "Modo actual: COLA";
+        cambiarModoBtn.textContent = "Cambiar a PILA";
+      } else {
+        modo = 'pila';
+        modoText.textContent = "Modo actual: PILA";
+        cambiarModoBtn.textContent = "Cambiar a COLA";
+      }
+    }
+  </script>
+
+</body>
+</html>
